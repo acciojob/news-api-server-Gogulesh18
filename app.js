@@ -29,7 +29,8 @@ app.get("/", (req, res) => {
 });
 
 // your code here!
-
+const parsePagination = (value, fallback, minimum) => { if (typeof value !== "string" || !/^\d+$/.test(value)) return fallback; const number = Number(value); return Number.isSafeInteger(number) && number >= minimum ? number : fallback; };
+app.get("/newsFeeds", async (req, res) => { const limit = parsePagination(req.query.limit, onePageArticleCount, 1); const offset = parsePagination(req.query.offset, 0, 0); try { const records = await newsArticleModel.find({}).skip(offset).limit(limit).lean(); res.status(200).json(records); } catch (err) { res.status(500).json({ error: "Failed to fetch news" }); } });
 // ==end==
 
 module.exports = { app, db };
